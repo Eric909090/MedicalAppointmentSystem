@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.git/
+*.user
+*.suo
+appsettings*.json
+**/secrets.json
+**/.env
+**/.env.*
+**/*.pfx
+**/*.pem
+**/*.key
