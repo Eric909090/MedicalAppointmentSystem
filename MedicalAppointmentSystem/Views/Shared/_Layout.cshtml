@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Google
+@inject IAuthenticationSchemeProvider AuthenticationSchemes
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -27,6 +31,19 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form class="d-flex align-items-center gap-2" asp-controller="Account" asp-action="Logout" method="post">
+                            <span>@User.Identity.Name</span>
+                            <button type="submit" class="btn btn-outline-secondary text-nowrap">Sign out</button>
+                        </form>
+                    }
+                    else if (await AuthenticationSchemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) is not null)
+                    {
+                        <form asp-controller="Account" asp-action="GoogleSignIn" method="post">
+                            <button type="submit" class="btn btn-outline-primary text-nowrap">Sign in with Google</button>
+                        </form>
+                    }
                 </div>
             </div>
         </nav>
