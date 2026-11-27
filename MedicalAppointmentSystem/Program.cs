@@ -18,7 +18,8 @@ var authentication = builder.Services.AddAuthentication(CookieAuthenticationDefa
     {
         options.Cookie.Name = ".MedicalAppointmentSystem.Auth";
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-    });
+    })
+    .AddJwtBearer();
 
 if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
 {
