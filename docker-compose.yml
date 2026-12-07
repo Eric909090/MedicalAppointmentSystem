@@ -1,0 +1,35 @@
+# Local dev stack: SQL Server + the WebAPI.   Usage:  cp .env.example .env  (edit it)  then  docker compose up --build
+# API:  http://localhost:5087   (Development mode: applies migrations, seeds demo data, exposes POST /api/dev/token)
+# NOT for Azure: in Azure use Key Vault + Azure SQL and run in Production mode.
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64          # needed on Apple Silicon Macs (runs under emulation)
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD in .env}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build: ./MedicalAppointmentSystem.Api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=MedicalAppointmentDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env (32+ characters)}
+    ports:
+      - "5087:8080"
+
+volumes:
+  sqldata:

@@ -39,3 +39,11 @@ audience `MedicalAppointmentSystem.Api`, same `Jwt:Key` on both apps. Header: `A
 ### For Azure (DevOps)
 Config keys: `ConnectionStrings:DefaultConnection`, `Jwt:Key` (Key Vault), `Database:MigrateOnStartup=true`
 (once, to create the schema), `Database:Seed=true` (once, for demo data). Slot times are stored in UTC.
+
+### Run everything with Docker (SQL Server + API)
+```bash
+cp .env.example .env        # then edit SA_PASSWORD and JWT_KEY
+docker compose up --build   # API on http://localhost:5087, migrations + demo data applied automatically
+```
+Then import `docs/MedicalAppointmentSystem.postman_collection.json` into Postman and run the collection.
+Compose runs the API in Development mode (dev token endpoint on). In Azure use Key Vault and Production mode instead.
