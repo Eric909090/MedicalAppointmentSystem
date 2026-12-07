@@ -1,0 +1,60 @@
+@model DoctorsViewModel
+@{
+    ViewData["Title"] = "Practitioners";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-0">Practitioners</h1>
+        <p class="text-muted mb-0">Doctors and therapists who can be given availability slots.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Slots" asp-action="Index">Manage availability</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (!Model.Doctors.Any())
+        {
+            <div class="alert alert-info">No practitioners yet.</div>
+        }
+        else
+        {
+            <table class="table table-hover bg-white">
+                <thead><tr><th>Name</th><th>Specialty</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.Doctors)
+                    {
+                        <tr><td>@d.FullName</td><td>@d.Specialty</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Add a practitioner</h2>
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="NewDoctor.FullName" class="form-label"></label>
+                        <input asp-for="NewDoctor.FullName" class="form-control" placeholder="e.g. Dr. Gagnon" />
+                        <span asp-validation-for="NewDoctor.FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewDoctor.SpecialtyId" class="form-label"></label>
+                        <select asp-for="NewDoctor.SpecialtyId" asp-items="Model.Specialties" class="form-select">
+                            <option value="0">Choose…</option>
+                        </select>
+                        <span asp-validation-for="NewDoctor.SpecialtyId" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add practitioner</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

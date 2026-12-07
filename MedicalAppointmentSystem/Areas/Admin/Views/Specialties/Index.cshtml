@@ -1,0 +1,60 @@
+@model SpecialtiesViewModel
+@{
+    ViewData["Title"] = "Clinical services";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-0">Clinical services</h1>
+        <p class="text-muted mb-0">The specialties patients can book. A service that still has practitioners cannot be deleted.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (!Model.Specialties.Any())
+        {
+            <div class="alert alert-info">No services yet.</div>
+        }
+        else
+        {
+            <table class="table table-hover bg-white">
+                <thead><tr><th>Name</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model.Specialties)
+                    {
+                        <tr>
+                            <td>@s.Name</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Rename</a>
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
+                                      data-confirm="Delete the service &quot;@s.Name&quot;?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Add a service</h2>
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label asp-for="NewSpecialty.Name" class="form-label"></label>
+                        <input asp-for="NewSpecialty.Name" class="form-control" placeholder="e.g. Cardiology" />
+                        <span asp-validation-for="NewSpecialty.Name" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add service</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

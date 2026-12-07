@@ -1,8 +1,33 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero rounded-4 p-4 p-md-5 mb-4">
+    <h1 class="display-6 fw-semibold">Outpatient appointments, without the phone queue</h1>
+    <p class="lead mb-4">
+        Browse open 30-minute consultations by specialty, book in one click, and manage your visits online.
+    </p>
+
+    @if (User.IsInRole(AppRoles.Admin))
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-area="Admin" asp-controller="Appointments" asp-action="Index">View all bookings</a>
+        <a class="btn btn-outline-primary btn-lg" asp-area="Admin" asp-controller="Slots" asp-action="Index">Manage availability</a>
+    }
+    else if (User.IsInRole(AppRoles.Patient))
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Slots" asp-action="Index">Book a visit</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="Appointments" asp-action="Index">My appointments</a>
+    }
+    else
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Account" asp-action="Login">Sign in</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="Account" asp-action="Register">Create a patient account</a>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-3 col-6"><div class="card h-100 specialty-card"><div class="card-body"><h2 class="h6">General Practice</h2><p class="small text-muted mb-0">Check-ups, prescriptions and everyday care.</p></div></div></div>
+    <div class="col-md-3 col-6"><div class="card h-100 specialty-card"><div class="card-body"><h2 class="h6">Dermatology</h2><p class="small text-muted mb-0">Skin, hair and nail consultations.</p></div></div></div>
+    <div class="col-md-3 col-6"><div class="card h-100 specialty-card"><div class="card-body"><h2 class="h6">Physiotherapy</h2><p class="small text-muted mb-0">Rehabilitation and mobility sessions.</p></div></div></div>
+    <div class="col-md-3 col-6"><div class="card h-100 specialty-card"><div class="card-body"><h2 class="h6">Dental Checkup</h2><p class="small text-muted mb-0">Routine exams and cleanings.</p></div></div></div>
 </div>

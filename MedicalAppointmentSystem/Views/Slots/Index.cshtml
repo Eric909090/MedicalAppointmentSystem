@@ -1,0 +1,63 @@
+@model SlotBrowserViewModel
+@{
+    ViewData["Title"] = "Book a visit";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-0">Available time slots</h1>
+        <p class="text-muted mb-0">Free, upcoming 30-minute consultations. Times are in UTC.</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="card card-body mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="specialtyId" class="form-label">Specialty</label>
+            <select id="specialtyId" name="specialtyId" class="form-select" asp-items="Model.Specialties">
+                <option value="">All specialties</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="date" class="form-label">Date (UTC)</label>
+            <input id="date" name="date" type="date" class="form-control" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Slots.Any())
+{
+    <div class="alert alert-info">No free slots match your search. Try another date or specialty.</div>
+}
+else
+{
+    <p class="text-muted small">@Model.Slots.Count slot(s) found.</p>
+    @foreach (var day in Model.SlotsByDay)
+    {
+        <h2 class="h5 mt-4 mb-2">@day.Key.ToString("dddd, MMMM d, yyyy")</h2>
+        <div class="slot-grid">
+            @foreach (var slot in day)
+            {
+                <div class="slot-card">
+                    <div class="slot-time">@slot.Start.ToString("HH:mm") – @slot.End.ToString("HH:mm")</div>
+                    <div>@slot.DoctorName</div>
+                    <div class="small text-muted mb-2">@slot.Specialty</div>
+                    @if (Model.CanBook)
+                    {
+                        <form asp-action="Book" method="post" class="m-0"
+                              data-confirm="Book @slot.Specialty with @slot.DoctorName on @slot.Start.ToString("MMM d") at @slot.Start.ToString("HH:mm") UTC?">
+                            <input type="hidden" name="slotId" value="@slot.Id" />
+                            <input type="hidden" name="specialtyId" value="@Model.SpecialtyId" />
+                            <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Book</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+}

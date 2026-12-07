@@ -1,0 +1,83 @@
+@model AdminAppointmentsViewModel
+@{
+    ViewData["Title"] = "All bookings";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-0">All bookings</h1>
+        <p class="text-muted mb-0">Every appointment across the facility. Times are in UTC.</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="card card-body mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label for="doctorId" class="form-label">Practitioner</label>
+            <select id="doctorId" name="doctorId" class="form-select" asp-items="Model.Doctors">
+                <option value="">All practitioners</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="date" class="form-label">Date (UTC)</label>
+            <input id="date" name="date" type="date" class="form-control" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-2">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">Any</option>
+                <option value="Booked" selected="@(Model.Status == "Booked")">Booked</option>
+                <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Appointments.Any())
+{
+    <div class="alert alert-info">No appointments match these filters.</div>
+}
+else
+{
+    <p class="text-muted small">@Model.Appointments.Count appointment(s).</p>
+    <div class="table-responsive">
+        <table class="table table-hover bg-white">
+            <thead>
+                <tr><th>#</th><th>Date</th><th>Time</th><th>Practitioner</th><th>Specialty</th><th>Patient</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Appointments.OrderBy(a => a.Start))
+                {
+                    <tr>
+                        <td class="text-muted">@a.Id</td>
+                        <td>@a.Start.ToString("ddd MMM d, yyyy")</td>
+                        <td>@a.Start.ToString("HH:mm") – @a.End.ToString("HH:mm")</td>
+                        <td>@a.DoctorName</td>
+                        <td>@a.Specialty</td>
+                        <td>@Model.PatientLabel(a.PatientId)</td>
+                        <td>
+                            @if (a.IsBooked) { <span class="badge text-bg-success">Booked</span> }
+                            else { <span class="badge text-bg-secondary">Cancelled</span> }
+                        </td>
+                        <td class="text-end">
+                            @if (a.IsBooked && a.Start > DateTime.UtcNow)
+                            {
+                                <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="m-0"
+                                      data-confirm="Cancel appointment #@a.Id (@a.DoctorName, @a.Start.ToString("MMM d HH:mm") UTC) for @Model.PatientLabel(a.PatientId)?">
+                                    <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+                                    <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                                    <input type="hidden" name="status" value="@Model.Status" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

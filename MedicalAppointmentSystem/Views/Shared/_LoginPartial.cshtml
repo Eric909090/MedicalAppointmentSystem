@@ -1,0 +1,21 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="d-flex align-items-center gap-2">
+        <span class="navbar-text small text-nowrap">
+            @User.Identity.Name
+            <span class="badge @(User.IsInRole(AppRoles.Admin) ? "text-bg-warning" : "text-bg-info") ms-1">
+                @(User.IsInRole(AppRoles.Admin) ? "Coordinator" : "Patient")
+            </span>
+        </span>
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Sign out</button>
+        </form>
+    </div>
+}
+else
+{
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+        <a class="btn btn-sm btn-primary" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
+    </div>
+}

@@ -1,13 +1,9 @@
-﻿@using Microsoft.AspNetCore.Authentication
-@using Microsoft.AspNetCore.Authentication.Google
-@inject IAuthenticationSchemeProvider AuthenticationSchemes
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MedicalAppointmentSystem</title>
+    <title>@ViewData["Title"] - MediBook Clinic</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -15,48 +11,61 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MedicalAppointmentSystem</a>
+        <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom box-shadow mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">+</span> MediBook Clinic
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="navbar-collapse collapse d-md-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        @if (User.IsInRole(AppRoles.Patient))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Slots" asp-action="Index">Book a visit</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">My appointments</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Appointments" asp-action="Index">All bookings</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Slots" asp-action="Index">Availability</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Doctors" asp-action="Index">Practitioners</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="Admin" asp-controller="Specialties" asp-action="Index">Services</a>
+                            </li>
+                        }
                     </ul>
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <form class="d-flex align-items-center gap-2" asp-controller="Account" asp-action="Logout" method="post">
-                            <span>@User.Identity.Name</span>
-                            <button type="submit" class="btn btn-outline-secondary text-nowrap">Sign out</button>
-                        </form>
-                    }
-                    else if (await AuthenticationSchemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) is not null)
-                    {
-                        <form asp-controller="Account" asp-action="GoogleSignIn" method="post">
-                            <button type="submit" class="btn btn-outline-primary text-nowrap">Sign in with Google</button>
-                        </form>
-                    }
+                    <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            <partial name="_Alerts" />
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - MedicalAppointmentSystem - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - MediBook Clinic (Team G2) - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <span class="float-end small">All times are shown in UTC.</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

@@ -1,0 +1,72 @@
+@model MyAppointmentsViewModel
+@{
+    ViewData["Title"] = "My appointments";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-0">My appointments</h1>
+        <p class="text-muted mb-0">Times are in UTC.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Slots" asp-action="Index">Book another visit</a>
+</div>
+
+<h2 class="h5">Upcoming</h2>
+@if (!Model.Upcoming.Any())
+{
+    <div class="alert alert-info">You have no upcoming appointments. <a asp-controller="Slots" asp-action="Index">Find a time slot</a>.</div>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table table-hover bg-white align-middle">
+            <thead>
+                <tr><th>Date</th><th>Time</th><th>Specialty</th><th>Practitioner</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Upcoming)
+                {
+                    <tr>
+                        <td>@a.Start.ToString("ddd MMM d, yyyy")</td>
+                        <td>@a.Start.ToString("HH:mm") – @a.End.ToString("HH:mm")</td>
+                        <td>@a.Specialty</td>
+                        <td>@a.DoctorName</td>
+                        <td class="text-end">
+                            <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="m-0"
+                                  data-confirm="Cancel your @a.Specialty appointment with @a.DoctorName on @a.Start.ToString("MMM d") at @a.Start.ToString("HH:mm") UTC?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.Past.Any())
+{
+    <h2 class="h5">History</h2>
+    <div class="table-responsive">
+        <table class="table table-sm bg-white text-muted">
+            <thead>
+                <tr><th>Date</th><th>Time</th><th>Specialty</th><th>Practitioner</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Past)
+                {
+                    <tr>
+                        <td>@a.Start.ToString("ddd MMM d, yyyy")</td>
+                        <td>@a.Start.ToString("HH:mm") – @a.End.ToString("HH:mm")</td>
+                        <td>@a.Specialty</td>
+                        <td>@a.DoctorName</td>
+                        <td>
+                            @if (a.IsBooked) { <span class="badge text-bg-secondary">Completed</span> }
+                            else { <span class="badge text-bg-light border">Cancelled</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

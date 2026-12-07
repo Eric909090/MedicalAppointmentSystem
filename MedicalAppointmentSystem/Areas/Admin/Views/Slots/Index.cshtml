@@ -1,0 +1,105 @@
+@model AdminSlotsViewModel
+@{
+    ViewData["Title"] = "Availability";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="h3 mb-0">Practitioner availability</h1>
+        <p class="text-muted mb-0">Publish bookable slots and remove free ones. Times are in UTC. Booked slots cannot be removed: cancel the booking first.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4 order-lg-2">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Add a slot</h2>
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="NewSlot.DoctorId" class="form-label"></label>
+                        <select asp-for="NewSlot.DoctorId" asp-items="Model.Doctors" class="form-select">
+                            <option value="0">Choose…</option>
+                        </select>
+                        <span asp-validation-for="NewSlot.DoctorId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewSlot.Date" class="form-label"></label>
+                        <input asp-for="NewSlot.Date" type="date" class="form-control" />
+                        <span asp-validation-for="NewSlot.Date" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewSlot.StartTime" class="form-label"></label>
+                        <input asp-for="NewSlot.StartTime" type="time" step="300" class="form-control" />
+                        <span asp-validation-for="NewSlot.StartTime" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewSlot.DurationMinutes" class="form-label"></label>
+                        <input asp-for="NewSlot.DurationMinutes" type="number" min="5" max="240" step="5" class="form-control" />
+                        <span asp-validation-for="NewSlot.DurationMinutes" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Add slot</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8 order-lg-1">
+        <form method="get" asp-action="Index" class="card card-body mb-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label for="specialtyId" class="form-label">Specialty</label>
+                    <select id="specialtyId" name="specialtyId" class="form-select" asp-items="Model.Specialties">
+                        <option value="">All specialties</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="date" class="form-label">Date (UTC)</label>
+                    <input id="date" name="date" type="date" class="form-control" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Show</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        <h2 class="h5">Free upcoming slots <span class="text-muted small">(@Model.Slots.Count)</span></h2>
+        @if (!Model.Slots.Any())
+        {
+            <div class="alert alert-info">No free slots for this filter.</div>
+        }
+        else
+        {
+            <div class="table-responsive" style="max-height: 65vh; overflow-y: auto;">
+                <table class="table table-sm table-hover bg-white">
+                    <thead class="sticky-top bg-white"><tr><th>Date</th><th>Time</th><th>Practitioner</th><th>Specialty</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Slots)
+                        {
+                            <tr>
+                                <td>@s.Start.ToString("ddd MMM d, yyyy")</td>
+                                <td>@s.Start.ToString("HH:mm") – @s.End.ToString("HH:mm")</td>
+                                <td>@s.DoctorName</td>
+                                <td>@s.Specialty</td>
+                                <td class="text-end">
+                                    <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="m-0"
+                                          data-confirm="Remove the @s.Start.ToString("MMM d HH:mm") UTC slot for @s.DoctorName?">
+                                        <input type="hidden" name="specialtyId" value="@Model.SpecialtyId" />
+                                        <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
